@@ -3455,7 +3455,7 @@ async function loading(info,id){
 }
 // ---------- 책 ----------
 let pages=[],at=0,B=null,busy=false,mode='deep';
-const hanja=n=>[...String(n)].map(c=>'〇一二三四五六七八九'[c]).join('');
+const hanja=n=>[...String(n)].map((c,i,a)=>{const u=['','十','百','千'][a.length-1-i];return c==='0'?'':(c==='1'&&u?'':'一二三四五六七八九'[c-1])+u;}).join(''); // 2027 → 二千二十七
 function sealHTML(c){return `<div class="sealed" data-open role="button" tabindex="0" aria-label="${c.full} 펼치기"><img class="sm" src="${faces.joy}" alt=""><div class="band"><img src="${ART.cord}" alt=""></div><span class="fseal">封</span><h3>${c.full}</h3><p>봉인된 쪽 · 눌러서 열기</p><q>${c.q}</q></div>`;}
 function pageEl(i){const p=pages[i],el=document.createElement('div');
  if(p.cover){el.className='page cover';el.innerHTML=`<div class="frame"><h2>天命書</h2><p>${esc(B.info.name)}님의 책</p><em>눌러서 펼치기 ›</em></div>`;return el;}
