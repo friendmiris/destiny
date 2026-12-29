@@ -254,6 +254,9 @@ body:has(#sheet:not([hidden]) #qrc) #fx{display:none}
 /* 태블릿·휴대폰에서 길게 누르기: 화면 밀기·글자 선택·꾹 메뉴가 끼어들지 않게 */
 #mode,#mode button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #mode{background:#1d1238e6}
+
+/* 3D 대문이 준비되기 전에는 임시 문 그림을 보이지 않는다 (3D를 못 쓰는 기기에서만 flat) */
+#intro .gate:not(.flat){border:0;background:none;box-shadow:none}#intro .gate:not(.flat) .door{display:none}
 </style></head><body><canvas id="sky"></canvas><canvas id="fx"></canvas>
 <section class="stage" id="intro">
  <h1 class="gold">天命書</h1><p><b id="yline"></b></p>
@@ -3451,7 +3454,7 @@ async function loading(info,id){
  await wait(500);if(id===run)openBook(r,info);
 }
 // ---------- 책 ----------
-let pages=[],at=0,B=null,busy=false,mode=store.get('saju_mode','simple');
+let pages=[],at=0,B=null,busy=false,mode='deep';
 const hanja=n=>[...String(n)].map(c=>'〇一二三四五六七八九'[c]).join('');
 function sealHTML(c){return `<div class="sealed" data-open role="button" tabindex="0" aria-label="${c.full} 펼치기"><img class="sm" src="${faces.joy}" alt=""><div class="band"><img src="${ART.cord}" alt=""></div><span class="fseal">封</span><h3>${c.full}</h3><p>봉인된 쪽 · 눌러서 열기</p><q>${c.q}</q></div>`;}
 function pageEl(i){const p=pages[i],el=document.createElement('div');
@@ -3477,14 +3480,14 @@ function paginate(){
 const chapterPage=ci=>pages.findIndex(p=>p.ci===ci&&p.first);
 // 짧게 누르면 설정한 풀이(readingSet), 2초 길게 누르면 사주 그대로의 정통 풀이
 function setMode(m,reading){
- if(!B||busy&&at||m===mode&&reading===READING)return;const ci=at?pages[at].ci:-1;mode=m;store.set('saju_mode',m);modeLabel();
+ if(!B||busy&&at||m===mode&&reading===READING)return;const ci=at?pages[at].ci:-1;mode=m;modeLabel();
  if(reading!==READING){READING=reading;B.c=brief(B.r,B.info);$('tocBox').hidden=true;}
  drop();pages=paginate();put(ci<0?0:chapterPage(ci));
 }
 const modeLabel=()=>document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
 async function openBook(r,info){
  const id=run;B=null;const c=brief(r,info);
- B={r,info,c,opened:new Set()};if(!faces.joy)faces.joy=portrait('joy');
+ B={r,info,c,opened:new Set()};mode='deep';modeLabel();if(!faces.joy)faces.joy=portrait('joy');
  await Promise.race([Promise.all(['400','700'].map(w=>document.fonts.load(w+' 16px "Gowun Batang"',c.ch.map(x=>x.q+x.full+x.simple.join('')+x.deep.join('')).join('').replace(/<[^>]*>/g,'')))).catch(()=>{}),new Promise(z=>setTimeout(z,4000))]);
  if(id!==run)return;unmount();show('bookStage');modeLabel();pages=paginate();put(0);petals();burst(innerWidth/2,innerHeight/2,120,10);
 }
@@ -3622,7 +3625,7 @@ $('sound').onclick=()=>{soundOn=!soundOn;store.set('saju_sound',soundOn);soundLa
 addEventListener('keydown',e=>{if($('bookStage').hidden||!$('adm').hidden)return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')flip(at-1);});
 $('sheetX').onclick=()=>$('sheet').hidden=true;$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
 // ---------- 인트로 ----------
-function gateScene(){const v=mount($('gate'),buildGate);$('gate').classList.toggle('gl3',!!v);return v;}
+function gateScene(){const v=mount($('gate'),buildGate);$('gate').classList.toggle('gl3',!!v);$('gate').classList.toggle('flat',!v);return v;}
 function intro(){run++;READING=readingSet;show('intro');$('cover3d').hidden=true;$('gate').classList.remove('open');$('enter').disabled=false;gateScene();petals(18);}
 $('enter').onclick=async()=>{$('enter').disabled=true;const g=$('gate');g.classList.add('open');if(view&&view.host===g)view.open=performance.now();rustle(1.1,.14);const b=g.getBoundingClientRect();for(let i=0;i<4;i++){burst(b.x+b.width*(i%2?.9:.1),b.y+b.height*(.35+i*.1),36,6);await wait(330);}petals(30);await wait(R3?1700:600);g.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).finished.then(a=>a.cancel());await wait(250);talk();};
 $('again').onclick=()=>{$('adm').hidden=true;adminPw='';openHistory();};
