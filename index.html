@@ -259,7 +259,6 @@ body:has(#sheet:not([hidden]) #qrc) #fx{display:none}
  <h1 class="gold">天命書</h1><p><b id="yline"></b></p>
  <div class="gate" id="gate"><div class="door l"></div><div class="door r"></div></div>
  <button class="btn" id="enter">문 두드리기</button>
- <button class="ghost" id="again" hidden>지난 책 다시 펼치기</button>
  <button id="adminLink">관리자</button>
 </section>
 <section class="stage" id="chat" hidden><div id="cnav"><button type="button" class="ghost" id="cback">‹ 이전 질문</button><button type="button" class="ghost" id="chome">맨 처음으로</button></div><div class="guide" id="guide"></div><div id="log" aria-live="polite"></div><div id="answer"></div></section>
@@ -275,9 +274,7 @@ body:has(#sheet:not([hidden]) #qrc) #fx{display:none}
 <div id="adm" hidden><div class="box" role="dialog" aria-modal="true" aria-label="관리자">
  <h2 class="gold">관리자</h2>
  <form id="alogin"><label>비밀번호<input type="password" id="apw" autocomplete="current-password" required></label><button class="btn">들어가기</button></form>
- <div id="aset" hidden><fieldset><legend>풀이 모드</legend>
-  <label><input type="radio" name="reading" value="admin"><span><b>관리모드 (기본)</b><small>타지 이동·구설수·귀인·독서 등 요청하신 문구를 모두에게 보여줘요</small></span></label>
-  <label><input type="radio" name="reading" value="real"><span><b>실제모드</b><small>사주 계산에 해당하는 내용만 보여줘요</small></span></label></fieldset><label>올해의 동물을 정할 해<select id="ysel"></select></label><img id="aprev" alt=""><b id="aname2"></b><button class="btn" id="asave">저장하기</button></div>
+ <div id="aset" hidden><button type="button" class="ghost" id="again">지난 책 다시 펼치기</button><label>올해의 동물을 정할 해<select id="ysel"></select></label><img id="aprev" alt=""><b id="aname2"></b><button class="btn" id="asave">저장하기</button></div>
  <p id="amsg2" role="status"></p><button type="button" class="ghost" id="admClose">닫기</button></div></div>
 <script>const GAN='甲乙丙丁戊己庚辛壬癸'.split(''),GANK='갑을병정무기경신임계'.split('');
 const JI='子丑寅卯辰巳午未申酉戌亥'.split(''),JIK='자축인묘진사오미신유술해'.split('');
@@ -3443,8 +3440,8 @@ function remember(info){const d=new Date();store.set('saju_history',[{...info,at
 function openHistory(){
  const list=history_();
  sheet(`지난 책 기록 · ${list.length}권`,list.length?list.map((x,i)=>`<div class="hrow"><button type="button" data-open-book="${i}"><b>${esc(x.name)}</b><small>${x.o.y}.${x.o.m}.${x.o.d} (양력) · ${x.o.unknown?'시간 모름':`${x.o.h}시 ${x.o.min}분`}${x.at?` · 본 날 ${x.at}`:''}</small></button><button type="button" data-del="${i}" aria-label="${esc(x.name)} 기록 지우기">지우기</button></div>`).join('')+'<p class="hnote">기록은 이 기기의 이 브라우저에만 남아요.</p>':'<p class="hnote">아직 남은 책이 없어요.</p>',b=>{
-  b.querySelectorAll('[data-open-book]').forEach(x=>x.onclick=()=>{const info=list[+x.dataset.openBook];$('sheet').hidden=true;$('again').hidden=true;store.set('saju_book_last',info);unmount();loading(info,++run);});
-  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const i=+x.dataset.del;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='정말 지우기';return;}list.splice(i,1);store.set('saju_history',list);if(!list.length)store.set('saju_book_last',null);$('again').hidden=!list.length;openHistory();});});
+  b.querySelectorAll('[data-open-book]').forEach(x=>x.onclick=()=>{const info=list[+x.dataset.openBook];$('sheet').hidden=true;store.set('saju_book_last',info);unmount();loading(info,++run);});
+  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const i=+x.dataset.del;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='정말 지우기';return;}list.splice(i,1);store.set('saju_history',list);if(!list.length)store.set('saju_book_last',null);openHistory();});});
 }
 async function loading(info,id){
  const r=calc(info.o),P=r.P,chars=['year','month','day','hour'].flatMap(k=>P[k]?[GAN[P[k].s],JI[P[k].b]]:['?','?']);
@@ -3626,20 +3623,18 @@ addEventListener('keydown',e=>{if($('bookStage').hidden||!$('adm').hidden)return
 $('sheetX').onclick=()=>$('sheet').hidden=true;$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
 // ---------- 인트로 ----------
 function gateScene(){const v=mount($('gate'),buildGate);$('gate').classList.toggle('gl3',!!v);return v;}
-function intro(){run++;READING=readingSet;show('intro');$('cover3d').hidden=true;$('gate').classList.remove('open');$('enter').disabled=false;$('again').hidden=!history_().length;gateScene();petals(18);}
+function intro(){run++;READING=readingSet;show('intro');$('cover3d').hidden=true;$('gate').classList.remove('open');$('enter').disabled=false;gateScene();petals(18);}
 $('enter').onclick=async()=>{$('enter').disabled=true;const g=$('gate');g.classList.add('open');if(view&&view.host===g)view.open=performance.now();rustle(1.1,.14);const b=g.getBoundingClientRect();for(let i=0;i<4;i++){burst(b.x+b.width*(i%2?.9:.1),b.y+b.height*(.35+i*.1),36,6);await wait(330);}petals(30);await wait(R3?1700:600);g.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).finished.then(a=>a.cancel());await wait(250);talk();};
-$('again').onclick=openHistory;
+$('again').onclick=()=>{$('adm').hidden=true;adminPw='';openHistory();};
 $('cback').onclick=()=>goBack?.();$('chome').onclick=()=>{pickWatch?.disconnect();goBack=null;$('sheet').hidden=true;$('answer').innerHTML='';intro();};
 // ---------- 저장소 ----------
 const LIVE=!!(CONFIG.url&&CONFIG.key);
 const api=async(path,opt={})=>{const r=await fetch(CONFIG.url+path,{...opt,headers:{apikey:CONFIG.key,'Content-Type':'application/json',...opt.headers}});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null;};
-if(LIVE)api('/rest/v1/saju_texts?select=key,value').then(l=>{const t=Object.fromEntries(l.map(x=>[x.key,x.value]));applyReading(t.reading);applyYear(t.year||'');}).catch(()=>{});
-// ---------- 관리자: 올해의 동물 · 풀이 모드 ----------
+if(LIVE)api('/rest/v1/saju_texts?select=key,value').then(l=>{const t=Object.fromEntries(l.map(x=>[x.key,x.value]));applyYear(t.year||'');}).catch(()=>{});
+// ---------- 관리자: 올해의 동물 · 지난 책 ----------
 const DEMO_HASH='';
 let yearSetting=store.get('saju_year','')||'',adminPw='';
 let readingSet='admin';
-const applyReading=v=>{READING=readingSet=v==='real'?'real':'admin';};
-applyReading(store.get('saju_reading','admin'));
 function applyYear(v){yearSetting=v||'';const n=+yearSetting;YR=yearInfo(n>=1950&&n<=2100?n:autoYear());
  $('yline').textContent=`${YR.y} ${YR.gz}년 · ${YR.name}의 해`;
  const i=document.querySelector('#guide img');if(i){i.src=portrait('smile');}
@@ -3648,7 +3643,7 @@ const rpc=(fn,body)=>api('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(b
 async function saveTexts(pw,texts){
  if(LIVE)return rpc('saju_admin_texts',{p_pw:pw,p_texts:texts});
  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
- if(h!==DEMO_HASH)return{ok:false,error:'wrong'};if('year'in texts)store.set('saju_year',texts.year);if('reading'in texts)store.set('saju_reading',texts.reading);return{ok:true};
+ if(h!==DEMO_HASH)return{ok:false,error:'wrong'};if('year'in texts)store.set('saju_year',texts.year);return{ok:true};
 }
 function openAdmin(){
  $('adm').hidden=false;$('apw').value='';adminPw='';$('amsg2').textContent='';$('alogin').hidden=false;$('aset').hidden=true;
@@ -3656,12 +3651,12 @@ function openAdmin(){
 }
 const why=e=>e==='locked'?'시도가 너무 많아 잠겼어요. 잠시 뒤 다시 해 주세요.':'비밀번호가 맞지 않아요.';
 $('alogin').onsubmit=async e=>{e.preventDefault();const pw=$('apw').value;$('amsg2').textContent='확인 중…';
- try{const x=await saveTexts(pw,{});if(!x.ok){$('amsg2').textContent=why(x.error);return;}adminPw=pw;$('alogin').hidden=true;$('aset').hidden=false;$('ysel').value=yearSetting;document.querySelector(`input[name=reading][value=${READING}]`).checked=true;$('amsg2').textContent='';preview();}
+ try{const x=await saveTexts(pw,{});if(!x.ok){$('amsg2').textContent=why(x.error);return;}adminPw=pw;$('alogin').hidden=true;$('aset').hidden=false;$('ysel').value=yearSetting;$('again').hidden=false;$('amsg2').textContent='';preview();}
  catch(_){$('amsg2').textContent='연결하지 못했어요. 인터넷을 확인해 주세요.';}};
 function preview(){const keep=YR;YR=yearInfo(+$('ysel').value||autoYear());$('aprev').src=portrait('joy');$('aname2').textContent=`${YR.name} 선비`;YR=keep;}
 $('ysel').onchange=preview;
-$('asave').onclick=async()=>{const v=$('ysel').value,mo=document.querySelector('input[name=reading]:checked').value;$('amsg2').textContent='저장 중…';
- try{const x=await saveTexts(adminPw,{year:v,reading:mo});if(!x.ok){$('amsg2').textContent=why(x.error);return;}applyReading(mo);applyYear(v);$('amsg2').textContent=LIVE?'저장했어요. 모든 방문자에게 적용돼요.':'저장했어요. 체험판이라 이 기기에만 적용돼요.';}
+$('asave').onclick=async()=>{const v=$('ysel').value;$('amsg2').textContent='저장 중…';
+ try{const x=await saveTexts(adminPw,{year:v});if(!x.ok){$('amsg2').textContent=why(x.error);return;}applyYear(v);$('amsg2').textContent=LIVE?'저장했어요. 모든 방문자에게 적용돼요.':'저장했어요. 체험판이라 이 기기에만 적용돼요.';}
  catch(_){$('amsg2').textContent='저장하지 못했어요.';}};
 $('adminLink').onclick=openAdmin;$('admClose').onclick=()=>{$('adm').hidden=true;adminPw='';};
 addEventListener('hashchange',()=>{if(location.hash==='#admin')openAdmin();});
