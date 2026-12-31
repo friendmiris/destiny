@@ -3524,7 +3524,8 @@ function openHistory(){
  const list=history_();
  sheet(`지난 책 기록 · ${list.length}권`,list.length?list.map((x,i)=>`<div class="hrow"><button type="button" data-open-book="${i}"><b>${esc(x.name)}</b><small>${x.o.y}.${x.o.m}.${x.o.d} (양력) · ${x.o.unknown?'시간 모름':`${x.o.h}시 ${x.o.min}분`}${x.at?` · 본 날 ${x.at}`:''}</small></button><button type="button" data-del="${i}" aria-label="${esc(x.name)} 기록 지우기">지우기</button></div>`).join('')+'<p class="hnote">기록은 이 기기의 이 브라우저에만 남아요.</p>':'<p class="hnote">아직 남은 책이 없어요.</p>',b=>{
   b.querySelectorAll('[data-open-book]').forEach(x=>x.onclick=()=>{const info=list[+x.dataset.openBook];$('sheet').hidden=true;store.set('salon_book_last',info);unmount();loading(info,++run);});
-  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const i=+x.dataset.del;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='정말 지우기';return;}list.splice(i,1);store.set('salon_history',list);if(!list.length)store.set('salon_book_last',null);openHistory();});});
+  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const i=+x.dataset.del;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='정말 지우기';return;}list.splice(i,1);store.set('salon_history',list);if(!list.length)store.set('salon_book_last',null);openHistory();});},()=>{$('sheet').hidden=true;$('adm').hidden=false;});
+ $('sheetUp').textContent='‹ 뒤로가기';
 }
 async function loading(info,id){
  const r=calc(info.o),P=r.P,chars=['year','month','day','hour'].flatMap(k=>P[k]?[GAN[P[k].s],JI[P[k].b]]:['?','?']);
@@ -3729,7 +3730,7 @@ $('gate').onclick=()=>$('enter').click();
 let faceYear=0,faceSet=null;
 function getFaces(){if(faceYear!==YR.y||!faceSet){faceSet={smile:portrait('smile'),talk:portrait('talk'),joy:portrait('joy')};faceYear=YR.y;}return faceSet;}
 setTimeout(()=>{if(!$('intro').hidden)getFaces();},900);
-$('again').onclick=()=>{$('adm').hidden=true;adminPw='';openHistory();};
+$('again').onclick=()=>{$('adm').hidden=true;openHistory();};
 $('cback').onclick=()=>goBack?.();$('chome').onclick=()=>{pickWatch?.disconnect();goBack=null;$('sheet').hidden=true;$('answer').innerHTML='';intro();};
 // ---------- 저장소 ----------
 const LIVE=!!(CONFIG.url&&CONFIG.key);
