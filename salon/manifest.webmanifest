@@ -1,0 +1,37 @@
+{
+ "id": "/salon/",
+ "name": "운명 살롱",
+ "short_name": "운명 살롱",
+ "lang": "ko",
+ "start_url": "/salon/",
+ "scope": "/salon/",
+ "display": "standalone",
+ "background_color": "#FFF3F6",
+ "theme_color": "#FFE6EE",
+ "icons": [
+  {
+   "src": "/salon/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/salon/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/salon/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/salon/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
