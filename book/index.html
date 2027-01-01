@@ -87,7 +87,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 #sheet h3{color:#ffe39a;margin-bottom:12px}#sheet h4{margin:10px 0 6px;color:#c4b2e8}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.grid:has([data-p]){grid-template-columns:1fr 1fr}
 #sheet button{min-height:50px;border:1px solid #6d51a8;border-radius:12px;background:#0f0826;color:#fff;padding:4px 8px}#sheet [aria-pressed=true],#sheet .ok{background:linear-gradient(120deg,#c99b48,#ffeab0);color:#1b1230;font-weight:700}#sheet .ok{width:100%;margin-top:12px}.row{display:flex;gap:10px;align-items:center;margin-top:10px}.row>*{flex:1;text-align:center}
 #tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;width:min(92vw,460px);padding:16px 18px;border-radius:14px;background:#fff;color:#23103f;line-height:1.7;box-shadow:0 10px 40px #000a}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 
 /* 그림 */
 #intro,#chat{text-shadow:0 2px 10px #000c}
@@ -571,7 +571,7 @@ function analyze(r){
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm=false;
 function thisYear(){return new Date().getFullYear();}
 let READING='admin'; // admin: 관리모드(요청 문구 포함) · real: 실제모드(사주 계산 그대로)
 const FX={burst(){},celebrate(){},ring(){},rain(){}},decorate=()=>{},afterRender=()=>{};
