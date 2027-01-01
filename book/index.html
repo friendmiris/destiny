@@ -315,11 +315,13 @@ const howTo=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platfor
 function pwaNote(t){const e=pwaBox&&pwaBox.querySelector('.st');if(e)e.textContent=t;}
 function pwaButtons(){const e=pwaBox&&pwaBox.querySelector('.go');if(e)e.hidden=!deferred;}
 function ask(){if(!deferred)return;const d=deferred;deferred=null;d.prompt();pwaButtons();}
-async function installApp(){if(!canPWA()){msg('이 화면에서는 설치할 수 없어요. 실제 홈페이지 주소에서 눌러 주세요.');return;}
- prepare();if(pwaBox)pwaBox.remove();
+async function installApp(){if(pwaBox)pwaBox.remove();
+ const close=()=>h('button',{type:'button',onclick:()=>{pwaBox.remove();pwaBox=null;}},'닫기');
+ if(!canPWA()){pwaBox=h('div',{id:'edpwa'},h('div',{},h('b',{},'여기서는 설치할 수 없어요'),h('p',{},'미리보기나 앱 안의 브라우저에서는 안 돼요. 실제 홈페이지를 크롬이나 사파리로 열어 주세요.'),close()));document.body.append(pwaBox);return;}
+ prepare();
  pwaBox=h('div',{id:'edpwa'},h('div',{},h('b',{},appName()+' 바탕화면에 추가'),h('p',{class:'st',role:'status'},'오프라인 자료를 저장하는 중…'),
-  h('p',{},installed()?'이미 바탕화면 아이콘으로 열었어요.':howTo()),h('button',{type:'button',class:'go',onclick:ask},'설치하기'),h('button',{type:'button',onclick:()=>{pwaBox.remove();pwaBox=null;}},'닫기')));
- ui.append(pwaBox);ask();pwaButtons(); // 설치 창은 누른 직후에만 띄울 수 있어서 저장보다 먼저 부른다
+  h('p',{},installed()?'이미 바탕화면 아이콘으로 열었어요.':howTo()),h('button',{type:'button',class:'go',onclick:ask},'설치하기'),close()));
+ document.body.append(pwaBox);ask();pwaButtons(); // 설치 창은 누른 직후에만 띄울 수 있어서 저장보다 먼저 부른다
  try{const bad=await saveOffline((n,t)=>pwaNote(`오프라인 자료를 저장하는 중… ${n}/${t}`));
   pwaNote(bad?`자료 ${bad}개를 못 받았어요. 와이파이를 확인하고 다시 눌러 주세요.`:'저장 완료! 이제 와이파이 없이도 열 수 있어요.');}
  catch(e){pwaNote('저장하지 못했어요. 기기의 남은 공간과 와이파이를 확인해 주세요.');}}
@@ -437,14 +439,20 @@ function drawBar(){const mode=B(browse?'✎ 편집하기':'☞ 화면 넘기기'
   B('↶',()=>history(true)),B('↷',()=>history(false)),
   B('숨긴 것',hidden),B(scoped?'이 화면 크기만':'모든 기기',()=>{scoped=!scoped;drawBar();msg(scoped?'지금부터의 수정은 이 화면 크기에만 적용돼요.':'지금부터의 수정은 모든 기기에 적용돼요.');}),
   B('전부 초기화',e=>{const b=e.target;if(b.dataset.sure){snap();D=empty();apply();select(null);msg('초기화했어요. 저장을 눌러야 확정돼요.');drawBar();}else{b.dataset.sure=1;b.textContent='정말 초기화';}},'warn'),
-  B('↕',()=>ui.classList.toggle('top')),...(canPWA()?[B('📲 바탕화면에 추가',installApp)]:[]),B('저장',save,'save'),B('끝내기',e=>{if(dirty&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='저장 안 하고 끝내기';msg('아직 저장하지 않았어요.');return;}stop();},''));}
+  B('↕',()=>ui.classList.toggle('top')),B('저장',save,'save'),B('끝내기',e=>{if(dirty&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='저장 안 하고 끝내기';msg('아직 저장하지 않았어요.');return;}stop();},''));}
 function frame(){if(!on)return;const show=sel&&!browse&&sel.isConnected&&sel.getClientRects().length;box.hidden=!show;if(show){const r=sel.getBoundingClientRect();Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});}raf=requestAnimationFrame(frame);}
 function start(){prepare();on=true;browse=false;undo=[];redo=[];dirty=false;ui.hidden=false;document.documentElement.classList.add('ed-on');drawBar();select(null);frame();msg('고치고 싶은 것을 누르세요. 끌면 옮겨져요.');}
 function stop(){on=false;pw='';cancelAnimationFrame(raf);ui.hidden=true;document.documentElement.classList.remove('ed-on');sel=null;if(dirty){D=clean(ls.get());apply();dirty=false;load();}}
 function login(){const m=h('div',{id:'edlogin'}),i=h('input',{type:'password',autocomplete:'off',placeholder:'최고 관리자 비밀번호'}),t=h('p',{role:'status'});
  const f=h('form',{},h('b',{},'최고 관리자'),i,h('button',{type:'submit'},'들어가기'),B('닫기',()=>m.remove()),t);
- f.onsubmit=async e=>{e.preventDefault();t.textContent='확인하는 중…';try{const x=await push(i.value,null);if(!x.ok){t.textContent=why(x.error);return;}pw=i.value;m.remove();if(CFG.url){const d=await rpc('saju_design_get',{p_site:SITE});D=clean(d);ls.set(D);apply();}document.getElementById('admClose')?.click();start();}catch(err){t.textContent='서버에 연결하지 못했어요.';}};
+ f.onsubmit=async e=>{e.preventDefault();t.textContent='확인하는 중…';try{const x=await push(i.value,null);if(!x.ok){t.textContent=why(x.error);return;}pw=i.value;if(CFG.url){const d=await rpc('saju_design_get',{p_site:SITE});D=clean(d);ls.set(D);apply();}superMenu(m);}catch(err){t.textContent='서버에 연결하지 못했어요.';}};
  m.append(f);ui.parentElement.append(m);i.focus();}
+function superMenu(m){prepare();
+ const item=(label,fn)=>h('button',{type:'button',class:'item',onclick:fn},label);
+ m.replaceChildren(h('form',{onsubmit:e=>e.preventDefault()},h('b',{},'최고 관리자 목차'),
+  item('✎ 화면 편집',()=>{m.remove();document.getElementById('admClose')?.click();start();}),
+  item('📲 바탕화면에 추가',installApp),
+  item('‹ 뒤로가기',()=>{pw='';m.remove();})));}
 // ---------- 입력 가로채기 ----------
 const mine=e=>e.target instanceof Element&&e.target.closest('#edui,#edlogin');
 function guard(e){const t=e.type;
@@ -480,12 +488,12 @@ html.ed-on body *{pointer-events:auto!important}html.ed-on body *:not(#edui *){t
 #edui .ed-box{position:absolute;border:2px dashed #ff3d8b;box-shadow:0 0 0 1px #fff;border-radius:4px}#edui .ed-box i{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:#ff3d8b;border:3px solid #fff;box-sizing:border-box}
 #edlogin{position:fixed;inset:0;z-index:2147483100;background:#1d1830b0;display:flex;align-items:center;justify-content:center;font:14px system-ui,sans-serif}#edlogin form{background:#fff;color:#2b2438;border-radius:18px;padding:20px;width:min(320px,90vw);display:flex;flex-direction:column;gap:9px;text-align:center}#edlogin input{font:16px system-ui;padding:10px;border:1px solid #bfb4d8;border-radius:10px;background:#fff;color:#2b2438}#edlogin p{margin:0;min-height:1.2em;color:#a8243f}
 @media (max-width:599px){#edui .ed-bar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;touch-action:pan-x!important}#edui .ed-bar button{flex:none;touch-action:pan-x!important}#edui .ed-panel{max-height:30vh;touch-action:pan-y!important}#edui .ed-panel *{touch-action:manipulation!important}}
-#edui #edpwa{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0008;pointer-events:auto!important;z-index:5}#edui #edpwa *{pointer-events:auto!important}#edpwa>div{width:min(360px,100%);background:#fff;color:#2b2438;border-radius:16px;padding:18px;display:grid;gap:10px;text-align:center;font:14px/1.55 system-ui,sans-serif}#edpwa p{margin:0}#edpwa [hidden]{display:none!important}`;
+#edpwa{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0008;z-index:2147483200}#edpwa button{font:600 14px system-ui,sans-serif;color:#2b2438;background:#f4f1fa;border:1px solid #d8d0e8;border-radius:10px;padding:10px;min-height:42px;width:auto;margin:0;cursor:pointer;letter-spacing:0;box-shadow:none}#edlogin button.item{font-size:15px;min-height:48px}#edpwa>div{width:min(360px,100%);background:#fff;color:#2b2438;border-radius:16px;padding:18px;display:grid;gap:10px;text-align:center;font:14px/1.55 system-ui,sans-serif}#edpwa p{margin:0}#edpwa [hidden]{display:none!important}`;
 window.SuperEditor=function(o){CFG=o.cfg;SITE=o.site;DEMO=o.demo||'';
  let was=0;try{was=localStorage.getItem('pwa_'+SITE)}catch(e){}if(was||installed())prepare();
  document.head.append(h('style',{},CSS));styleEl=h('style',{id:'ed-design'});document.head.append(styleEl);
  bar=h('div',{class:'ed-bar'});panel=h('div',{class:'ed-panel'});note=h('div',{class:'ed-note',role:'status'});handle=h('i');box=h('div',{class:'ed-box'},handle);ui=h('div',{id:'edui'},box,h('div',{class:'ed-dock'},note,panel,bar));ui.hidden=true;panel.hidden=true;document.body.append(ui);
- const set=document.getElementById('aset');if(set)set.append(h('button',{type:'button',class:'ghost',id:'superBtn',onclick:login},'최고 관리자 (화면 편집)'));
+ const set=document.getElementById('aset');if(set)set.append(h('button',{type:'button',class:'ghost',id:'superBtn',onclick:login},'최고 관리자'));
  let pending=new Set(),queued=false;
  mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(n=>pending.add(n));else pending.add(m.target);}if(!queued){queued=true;queueMicrotask(()=>{queued=false;const p=pending;pending=new Set();if(D.text.length)p.forEach(n=>n.isConnected&&walk(n));});}});
  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
