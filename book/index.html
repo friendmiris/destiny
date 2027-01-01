@@ -3901,4 +3901,4 @@ let held=false,holdT;
 $('mode').addEventListener('pointerdown',e=>{const btn=e.target.closest('[data-m]');held=false;clearTimeout(holdT);if(!btn)return;holdT=setTimeout(()=>{if(!B||busy)return;held=true;setMode(btn.dataset.m,'real');},2000);});
 for(const ev of['pointerup','pointerleave','pointercancel'])$('mode').addEventListener(ev,()=>clearTimeout(holdT));
 $('mode').addEventListener('contextmenu',e=>e.preventDefault());
-</script><script>SuperEditor({cfg:{url:'https://qmqievnkwzxqnzpztvqy.supabase.co',key:'sb_publishable_GTdjMNqnXamQwFFHmgsssA_hFMZjdWR'},site:'cheonmyeong',demo:''});</script></body></html>
+</script><script>if(/Android/.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches)addEventListener('click',()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{capture:true,once:true});</script><script>SuperEditor({cfg:{url:'https://qmqievnkwzxqnzpztvqy.supabase.co',key:'sb_publishable_GTdjMNqnXamQwFFHmgsssA_hFMZjdWR'},site:'cheonmyeong',demo:''});</script></body></html>
