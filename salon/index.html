@@ -247,13 +247,7 @@ function ask(){if(!deferred)return;const d=deferred;deferred=null;d.prompt();pwa
 async function installApp(){if(pwaBox)pwaBox.remove();
  const close=()=>h('button',{type:'button',onclick:()=>{pwaBox.remove();pwaBox=null;}},'닫기');
  if(!canPWA()){pwaBox=h('div',{id:'edpwa'},h('div',{},h('b',{},'여기서는 설치할 수 없어요'),h('p',{},'미리보기나 앱 안의 브라우저에서는 안 돼요. 실제 홈페이지를 크롬이나 사파리로 열어 주세요.'),close()));document.body.append(pwaBox);return;}
- prepare();
- pwaBox=h('div',{id:'edpwa'},h('div',{},h('b',{},appName()+' 바탕화면에 추가'),h('p',{class:'st',role:'status'},'오프라인 자료를 저장하는 중…'),
-  h('p',{},installed()?'이미 바탕화면 아이콘으로 열었어요.':howTo()),h('button',{type:'button',class:'go',onclick:ask},'설치하기'),close()));
- document.body.append(pwaBox);ask();pwaButtons(); // 설치 창은 누른 직후에만 띄울 수 있어서 저장보다 먼저 부른다
- try{const bad=await saveOffline((n,t)=>pwaNote(`오프라인 자료를 저장하는 중… ${n}/${t}`));
-  pwaNote(bad?`자료 ${bad}개를 못 받았어요. 와이파이를 확인하고 다시 눌러 주세요.`:'저장 완료! 이제 와이파이 없이도 열 수 있어요.');}
- catch(e){pwaNote('저장하지 못했어요. 기기의 남은 공간과 와이파이를 확인해 주세요.');}}
+ location.assign(base()+'install.html');}
 // ---------- 적용 ----------
 const MEDIA={all:'',phone:'@media (max-width:599px)',tablet:'@media (min-width:600px) and (max-width:1023px)',desk:'@media (min-width:1024px)'};
 const bucket=()=>innerWidth<600?'phone':innerWidth<1024?'tablet':'desk';
